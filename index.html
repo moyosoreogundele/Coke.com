@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Coca‑Cola — Taste the Feeling</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@400;600;700;900&display=swap" rel="stylesheet" />
+<style>
+  /* ── VARIABLES ── */
+  :root {
+    --red: #F40000;
+    --dark-red: #C0001A;
+    --deep-red: #8B0000;
+    --black: #0A0A0A;
+    --cream: #FFF8F0;
+    --serif: 'EB Garamond', Georgia, serif;
+    --sans: 'DM Sans', Arial, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--cream);
+    color: var(--black);
+    overflow-x: hidden;
+  }
+
+  /* ── KEYFRAMES ── */
+  @keyframes floatBubble {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50%       { transform: translateY(-20px) scale(1.04); }
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes bottleFloat {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50%       { transform: translateY(-16px) rotate(2deg); }
+  }
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.06); }
+  }
+  @keyframes scrollDot {
+    0%, 100% { top: 6px; opacity: 1; }
+    50%       { top: 16px; opacity: 0.3; }
+  }
+  @keyframes revealUp {
+    from { opacity: 0; transform: translateY(36px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes revealLeft {
+    from { opacity: 0; transform: translateX(-36px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes revealRight {
+    from { opacity: 0; transform: translateX(36px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+
+  /* ── REVEAL ── */
+  .reveal { opacity: 0; }
+  .reveal.visible {
+    animation: revealUp 0.7s ease forwards;
+  }
+  .reveal-left.visible  { animation: revealLeft 0.7s ease forwards; }
+  .reveal-right.visible { animation: revealRight 0.7s ease forwards; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 0 5%;
+    height: 76px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(180deg, rgba(0,0,0,0.45), transparent);
+    transition: all .35s ease;
+  }
+  nav.scrolled {
+    height: 60px;
+    background: rgba(220,0,0,0.97);
+    backdrop-filter: blur(16px);
+    box-shadow: 0 2px 30px rgba(0,0,0,0.3);
+  }
+  .nav-logo {
+    font-family: var(--serif); font-weight: 900; font-size: 1.5rem;
+    color: white; cursor: pointer; letter-spacing: 1px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex; gap: 2rem; align-items: center;
+  }
+  .nav-link {
+    color: rgba(255,255,255,.88); font-size: .8rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+    transition: color .2s; text-decoration: none;
+  }
+  .nav-link:hover { color: white; }
+  .nav-cta {
+    background: white; color: var(--red); border: none;
+    padding: 9px 22px; border-radius: 100px; font-weight: 900;
+    font-size: .78rem; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; transition: transform .2s, box-shadow .2s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15); font-family: var(--sans);
+  }
+  .nav-cta:hover { transform: scale(1.05); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+
+  /* Hamburger */
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px; cursor: pointer;
+    background: none; border: none; padding: 4px;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 2px;
+    background: white; transition: all .3s;
+  }
+  .mobile-menu {
+    display: none; position: fixed; inset: 0; background: rgba(180,0,0,0.98);
+    z-index: 999; flex-direction: column; align-items: center; justify-content: center;
+    gap: 2rem;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu .nav-link { font-size: 1.2rem; }
+  .mobile-close {
+    position: absolute; top: 20px; right: 5%;
+    background: none; border: none; color: white; font-size: 2rem; cursor: pointer;
+  }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    background: linear-gradient(150deg, var(--deep-red) 0%, var(--dark-red) 40%, var(--red) 70%, #FF4040 100%);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden; padding-top: 80px;
+  }
+  .hero-bubble {
+    position: absolute; border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    animation: floatBubble var(--dur) ease-in-out infinite;
+    pointer-events: none;
+  }
+  .hero-content {
+    position: relative; z-index: 2; text-align: center;
+    padding: 0 5%; max-width: 860px;
+  }
+  .hero-eyebrow {
+    font-size: .72rem; font-weight: 700; letter-spacing: 5px;
+    text-transform: uppercase; color: rgba(255,255,255,.65);
+    margin-bottom: 1.2rem;
+    animation: fadeSlideUp .8s .2s both;
+  }
+  .hero-title {
+    font-family: var(--serif); font-size: clamp(3rem,10vw,7rem);
+    font-weight: 900; color: white; line-height: 1.05;
+    text-shadow: 0 4px 50px rgba(0,0,0,0.3);
+    animation: fadeSlideUp .9s .4s both; letter-spacing: 1px;
+  }
+  .hero-sub {
+    font-family: var(--serif); font-size: clamp(1.1rem,2.5vw,1.6rem);
+    font-style: italic; color: rgba(255,255,255,.85);
+    margin-top: 1rem; animation: fadeSlideUp .9s .6s both;
+  }
+  .hero-btns {
+    display: flex; gap: 1rem; justify-content: center;
+    margin-top: 2.5rem; flex-wrap: wrap;
+    animation: fadeSlideUp .9s .8s both;
+  }
+  .btn-primary {
+    background: white; color: var(--red);
+    border: 2px solid white; padding: 14px 36px; border-radius: 100px;
+    font-weight: 900; font-size: .85rem; letter-spacing: 2px;
+    text-transform: uppercase; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25); transition: all .3s;
+    font-family: var(--sans);
+  }
+  .btn-primary:hover { background: transparent; color: white; }
+  .btn-outline {
+    background: transparent; color: white;
+    border: 2px solid rgba(255,255,255,.5); padding: 14px 36px;
+    border-radius: 100px; font-weight: 700; font-size: .85rem;
+    letter-spacing: 2px; text-transform: uppercase; cursor: pointer;
+    transition: all .3s; font-family: var(--sans);
+  }
+  .btn-outline:hover { border-color: white; background: rgba(255,255,255,.1); }
+  .hero-bottle-deco {
+    position: absolute; right: -4%; bottom: -8%; opacity: .14;
+    pointer-events: none; animation: bottleFloat 5s ease-in-out infinite;
+  }
+  .scroll-hint {
+    position: absolute; bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px; color: rgba(255,255,255,.5); font-size: .65rem;
+    letter-spacing: 3px; text-transform: uppercase;
+    animation: fadeSlideUp 1s 1.2s both;
+  }
+  .scroll-mouse {
+    width: 20px; height: 32px; border: 2px solid rgba(255,255,255,.35);
+    border-radius: 10px; position: relative;
+  }
+  .scroll-dot {
+    width: 4px; height: 4px; background: rgba(255,255,255,.7);
+    border-radius: 50%; position: absolute; left: 50%;
+    transform: translateX(-50%); top: 6px;
+    animation: scrollDot 1.5s ease-in-out infinite;
+  }
+
+  /* ── TICKER ── */
+  .ticker-wrap {
+    padding: 14px 0; overflow: hidden; white-space: nowrap;
+  }
+  .ticker-wrap.red  { background: var(--red); }
+  .ticker-wrap.deep { background: var(--deep-red); }
+  .ticker-inner {
+    display: inline-flex; gap: 3rem;
+    animation: ticker 28s linear infinite;
+  }
+  .ticker-wrap.deep .ticker-inner { animation-duration: 22s; animation-direction: reverse; }
+  .ticker-word {
+    font-size: .72rem; font-weight: 900; letter-spacing: 3px;
+    text-transform: uppercase; color: rgba(255,255,255,.8);
+    display: inline-flex; align-items: center; gap: .8rem;
+  }
+  .ticker-dot {
+    width: 5px; height: 5px; background: rgba(255,255,255,.45);
+    border-radius: 50%; display: inline-block;
+  }
+
+  /* ── STORY ── */
+  #story { background: var(--cream); padding: 100px 5%; }
+  .story-grid {
+    max-width: 1160px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: center;
+  }
+  .section-eyebrow {
+    font-size: .7rem; font-weight: 900; letter-spacing: 5px;
+    text-transform: uppercase; color: var(--red);
+  }
+  .section-eyebrow.light { color: rgba(255,255,255,.6); }
+  .section-eyebrow.muted { color: rgba(255,255,255,.45); }
+  .section-title {
+    font-family: var(--serif); font-size: clamp(2rem,4vw,3.2rem);
+    font-weight: 700; line-height: 1.15; margin-top: .5rem;
+  }
+  .section-title .accent { color: var(--red); font-style: italic; }
+  .section-title.light { color: white; }
+  .section-title.light .accent { opacity: .8; font-style: italic; }
+  .story-body { margin-top: 1.5rem; font-size: 1rem; line-height: 1.9; color: #555; }
+  .story-stats {
+    display: flex; gap: 2.5rem; margin-top: 2.5rem; flex-wrap: wrap;
+  }
+  .stat-num {
+    font-family: var(--serif); font-size: 2.4rem; font-weight: 900;
+    color: var(--red); line-height: 1;
+  }
+  .stat-label {
+    font-size: .72rem; letter-spacing: 2px; text-transform: uppercase;
+    color: #777; margin-top: 4px;
+  }
+  .story-card {
+    position: relative;
+  }
+  .story-visual {
+    background: linear-gradient(135deg, var(--dark-red), var(--red), #FF5252);
+    border-radius: 20px; display: flex; align-items: center; justify-content: center;
+    padding: 3rem 0;
+    box-shadow: 30px 30px 70px rgba(244,0,0,0.18), -8px -8px 30px rgba(0,0,0,0.04);
+    position: relative; overflow: hidden;
+  }
+  .story-bottle { animation: bottleFloat 4s ease-in-out infinite; }
+  .story-badge {
+    position: absolute; top: 16px; left: 16px; width: 76px; height: 76px;
+    background: var(--red); border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: white; text-align: center; font-size: .52rem; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    box-shadow: 0 8px 24px rgba(244,0,0,0.4);
+    animation: spin 20s linear infinite;
+  }
+  .story-tag {
+    position: absolute; bottom: -24px; right: -24px; width: 148px;
+    background: white; border-radius: 16px; padding: 18px;
+    box-shadow: 0 16px 50px rgba(0,0,0,0.12); text-align: center;
+  }
+  .story-tag-num { font-family: var(--serif); font-size: 1.9rem; font-weight: 900; color: var(--red); line-height: 1; }
+  .story-tag-label { font-size: .68rem; letter-spacing: 1px; color: #777; margin-top: 5px; text-transform: uppercase; }
+
+  /* ── PRODUCTS ── */
+  #products { background: var(--black); padding: 100px 5%; }
+  .products-inner { max-width: 1160px; margin: 0 auto; }
+  .products-header {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    margin-bottom: 3.5rem; flex-wrap: wrap; gap: 1.5rem;
+  }
+  .btn-red {
+    background: var(--red); color: white; border: none;
+    padding: 12px 28px; border-radius: 100px; font-weight: 900;
+    font-size: .8rem; letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; transition: opacity .2s; font-family: var(--sans);
+    white-space: nowrap;
+  }
+  .btn-red:hover { opacity: .85; }
+  .products-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.4rem;
+  }
+  .product-card {
+    background: #111;
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 20px; padding: 2.5rem 1.5rem 2rem;
+    text-align: center; cursor: pointer; position: relative; overflow: hidden;
+    transition: transform .35s, border-color .35s, box-shadow .35s;
+  }
+  .product-card:hover {
+    transform: translateY(-10px);
+    border-color: rgba(244,0,0,0.35);
+    box-shadow: 0 24px 50px rgba(0,0,0,0.5);
+  }
+  .product-tag {
+    position: absolute; top: 14px; right: 14px; background: var(--red);
+    color: white; font-size: .6rem; font-weight: 900; letter-spacing: 1px;
+    text-transform: uppercase; padding: 3px 10px; border-radius: 100px;
+  }
+  .product-can-wrap {
+    height: 175px; display: flex; align-items: center; justify-content: center;
+    transition: transform .35s;
+  }
+  .product-card:hover .product-can-wrap { transform: scale(1.08) rotate(-4deg); }
+  .product-name {
+    font-family: var(--serif); font-size: 1.15rem; font-weight: 700;
+    color: white; margin-bottom: .5rem;
+  }
+  .product-desc { font-size: .8rem; color: rgba(255,255,255,.4); line-height: 1.6; }
+  .product-explore {
+    margin-top: 1.4rem; font-size: .72rem; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--red);
+  }
+
+  /* ── HERITAGE ── */
+  #heritage { background: var(--red); padding: 100px 5%; }
+  .heritage-grid {
+    max-width: 1160px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start;
+  }
+  .heritage-body { margin-top: 1.4rem; font-size: 1rem; line-height: 1.9; color: rgba(255,255,255,.78); }
+  .timeline { margin-top: 2.5rem; display: flex; flex-direction: column; }
+  .timeline-item {
+    display: flex; gap: 1.4rem; padding-bottom: 1.8rem; position: relative;
+  }
+  .timeline-item:not(:last-child)::before {
+    content: ''; position: absolute; left: 21px; top: 46px; bottom: 0;
+    width: 2px; background: rgba(255,255,255,.2);
+  }
+  .timeline-dot {
+    min-width: 44px; height: 44px; background: rgba(255,255,255,.15);
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: .6rem; font-weight: 900; color: white; flex-shrink: 0;
+    backdrop-filter: blur(8px);
+  }
+  .timeline-title { font-family: var(--serif); font-size: .95rem; font-weight: 700; color: white; }
+  .timeline-desc { font-size: .82rem; color: rgba(255,255,255,.62); margin-top: 4px; line-height: 1.6; }
+  .heritage-cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;
+  }
+  .heritage-card {
+    border-radius: 16px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; min-height: 120px;
+    font-size: 2.5rem; position: relative; overflow: hidden;
+    backdrop-filter: blur(4px);
+  }
+  .heritage-card.tall { min-height: 280px; grid-row: span 2; }
+  .heritage-card-label {
+    position: absolute; bottom: 10px; left: 12px;
+    font-size: .65rem; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: rgba(255,255,255,.65);
+  }
+
+  /* ── CAMPAIGN ── */
+  #campaign { background: var(--cream); padding: 100px 5%; }
+  .campaign-inner { max-width: 1160px; margin: 0 auto; text-align: center; }
+  .campaign-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.4rem; margin-top: 3.5rem;
+  }
+  .campaign-card {
+    border-radius: 20px; overflow: hidden; position: relative;
+    aspect-ratio: 4/5; cursor: pointer;
+  }
+  .campaign-bg {
+    position: absolute; inset: 0; transition: transform .6s ease;
+  }
+  .campaign-card:hover .campaign-bg { transform: scale(1.07); }
+  .campaign-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 30%, rgba(0,0,0,0.78));
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 2rem; text-align: left;
+  }
+  .campaign-tag-label {
+    background: white; color: var(--red); font-size: .6rem; font-weight: 900;
+    letter-spacing: 2px; text-transform: uppercase; padding: 4px 12px;
+    border-radius: 100px; display: inline-block; width: fit-content;
+    margin-bottom: .8rem;
+  }
+  .campaign-title {
+    font-family: var(--serif); font-size: 1.25rem; font-weight: 700;
+    color: white; line-height: 1.3;
+  }
+  .campaign-sub { font-size: .8rem; color: rgba(255,255,255,.6); margin-top: .4rem; }
+
+  /* ── TESTIMONIALS ── */
+  #testimonials { background: var(--black); padding: 100px 5%; }
+  .testimonials-inner { max-width: 1160px; margin: 0 auto; }
+  .testimonials-header { text-align: center; margin-bottom: 3.5rem; }
+  .testimonials-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.4rem;
+  }
+  .testimonial-card {
+    background: #111; border-radius: 20px; padding: 2.5rem;
+    border: 1px solid rgba(255,255,255,.06); position: relative;
+    overflow: hidden; transition: transform .3s, border-color .3s;
+  }
+  .testimonial-card:hover {
+    transform: translateY(-6px); border-color: rgba(244,0,0,.3);
+  }
+  .testimonial-quote-mark {
+    position: absolute; top: 16px; right: 20px;
+    font-family: var(--serif); font-size: 5rem; line-height: 1;
+    color: rgba(244,0,0,.12);
+  }
+  .stars { display: flex; gap: 3px; margin-bottom: 1rem; }
+  .star { color: #D4A017; font-size: 1rem; }
+  .testimonial-text {
+    font-family: var(--serif); font-size: .95rem; font-style: italic;
+    color: rgba(255,255,255,.72); line-height: 1.8;
+  }
+  .testimonial-author { margin-top: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+  .author-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--dark-red), var(--red));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; color: white; font-size: .9rem; flex-shrink: 0;
+  }
+  .author-name { font-weight: 700; color: white; font-size: .9rem; }
+  .author-loc { font-size: .75rem; color: rgba(255,255,255,.4); margin-top: 2px; }
+
+  /* ── CTA ── */
+  #cta {
+    background: linear-gradient(150deg, var(--deep-red), var(--red));
+    padding: 130px 5%; text-align: center; position: relative; overflow: hidden;
+  }
+  #cta::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.06) 0%, transparent 60%);
+    animation: pulse 4s ease-in-out infinite; pointer-events: none;
+  }
+  .cta-inner { position: relative; z-index: 1; max-width: 660px; margin: 0 auto; }
+  .cta-title {
+    font-family: var(--serif); font-size: clamp(2.5rem,6vw,4.5rem);
+    font-weight: 900; color: white; line-height: 1.1;
+  }
+  .cta-sub {
+    font-size: 1.05rem; color: rgba(255,255,255,.75); margin-top: 1.2rem; line-height: 1.7;
+  }
+  .cta-form {
+    display: flex; gap: 1rem; margin-top: 2.5rem; max-width: 460px;
+    margin-left: auto; margin-right: auto; flex-wrap: wrap; justify-content: center;
+  }
+  .cta-input {
+    flex: 1; min-width: 220px; background: rgba(255,255,255,.15);
+    border: 2px solid rgba(255,255,255,.3); border-radius: 100px;
+    padding: 13px 22px; color: white; font-size: .9rem; outline: none;
+    backdrop-filter: blur(10px); font-family: var(--sans);
+  }
+  .cta-input::placeholder { color: rgba(255,255,255,.6); }
+  .cta-btn {
+    background: white; color: var(--red); border: none; padding: 13px 28px;
+    border-radius: 100px; font-weight: 900; font-size: .82rem; letter-spacing: 2px;
+    text-transform: uppercase; cursor: pointer; white-space: nowrap;
+    transition: all .3s; font-family: var(--sans);
+  }
+  .cta-btn.done { background: #22c55e; color: white; }
+
+  /* ── FOOTER ── */
+  footer { background: var(--black); color: rgba(255,255,255,.55); padding: 72px 5% 36px; }
+  .footer-grid {
+    max-width: 1160px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 2.5rem;
+  }
+  .footer-logo {
+    font-family: var(--serif); font-weight: 900; font-size: 1.4rem;
+    color: white; display: block; margin-bottom: 1rem;
+  }
+  .footer-about { font-size: .85rem; line-height: 1.8; max-width: 260px; }
+  .footer-socials { display: flex; gap: .8rem; margin-top: 1.5rem; }
+  .social-btn {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(255,255,255,.07); display: flex; align-items: center;
+    justify-content: center; color: rgba(255,255,255,.55); font-size: .85rem;
+    font-weight: 700; text-decoration: none; transition: background .3s, color .3s;
+  }
+  .social-btn:hover { background: var(--red); color: white; }
+  .footer-col-title {
+    font-size: .72rem; font-weight: 900; letter-spacing: 3px;
+    text-transform: uppercase; color: white; margin-bottom: 1.2rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col li { margin-bottom: .6rem; }
+  .footer-col a {
+    color: rgba(255,255,255,.42); text-decoration: none; font-size: .85rem;
+    transition: color .3s;
+  }
+  .footer-col a:hover { color: var(--red); }
+  .footer-bottom {
+    max-width: 1160px; margin: 2.5rem auto 0;
+    border-top: 1px solid rgba(255,255,255,.07); padding-top: 1.8rem;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+  }
+  .footer-copy { font-size: .75rem; }
+  .footer-legal a {
+    color: rgba(255,255,255,.35); text-decoration: none; margin-left: 1.5rem;
+    font-size: .74rem; transition: color .3s;
+  }
+  .footer-legal a:hover { color: var(--red); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .story-grid, .heritage-grid { grid-template-columns: 1fr; gap: 3rem; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .story-tag { right: 0; bottom: -18px; }
+  }
+  @media (max-width: 600px) {
+    #story, #products, #heritage, #campaign, #testimonials { padding: 70px 5%; }
+    #cta { padding: 90px 5%; }
+    footer { padding: 50px 5% 28px; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .footer-legal { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .footer-legal a { margin-left: 0; }
+    .hero-bottle-deco { display: none; }
+    .story-tag { display: none; }
+    .heritage-cards { grid-template-columns: 1fr; }
+    .heritage-card.tall { min-height: 150px; grid-row: auto; }
+    .products-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 400px) {
+    .products-grid { grid-template-columns: 1fr; }
+    .hero-btns { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Coca‑Cola</a>
+  <div class="nav-links">
+    <a class="nav-link" href="#story">Story</a>
+    <a class="nav-link" href="#products">Products</a>
+    <a class="nav-link" href="#heritage">Heritage</a>
+    <a class="nav-link" href="#campaign">Campaign</a>
+    <a class="nav-link" href="#testimonials">Testimonials</a>
+    <button class="nav-cta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Join Us</button>
+  </div>
+  <button class="hamburger" id="hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Mobile menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" id="mobileClose">✕</button>
+  <a class="nav-link" href="#story" onclick="closeMobile()">Story</a>
+  <a class="nav-link" href="#products" onclick="closeMobile()">Products</a>
+  <a class="nav-link" href="#heritage" onclick="closeMobile()">Heritage</a>
+  <a class="nav-link" href="#campaign" onclick="closeMobile()">Campaign</a>
+  <a class="nav-link" href="#testimonials" onclick="closeMobile()">Testimonials</a>
+  <button class="nav-cta" onclick="closeMobile();document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Join Us</button>
+</div>
+
+<!-- ─── HERO ─── -->
+<section id="hero">
+  <!-- Floating bubbles -->
+  <script>
+    (function(){
+      const hero = document.getElementById('hero');
+      for(let i=0;i<12;i++){
+        const d = document.createElement('div');
+        d.className = 'hero-bubble';
+        const s = 40 + i*18;
+        d.style.cssText = `width:${s}px;height:${s}px;left:${(i*37+10)%90}%;top:${(i*53+5)%80}%;--dur:${6+i*1.2}s;animation-delay:${i*0.5}s;`;
+        hero.appendChild(d);
+      }
+    })();
+  </script>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Est. 1886 · Atlanta, Georgia</p>
+    <h1 class="hero-title">Coca‑Cola</h1>
+    <p class="hero-sub">"Taste the feeling — every sip, a moment of pure joy."</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore Products</button>
+      <button class="btn-outline" onclick="document.getElementById('story').scrollIntoView({behavior:'smooth'})">Our Story</button>
+    </div>
+  </div>
+
+  <!-- Decorative bottle -->
+  <div class="hero-bottle-deco">
+    <svg viewBox="0 0 200 520" width="420" style="filter:drop-shadow(0 20px 50px rgba(0,0,0,0.35))">
+      <rect x="72" y="0" width="56" height="26" rx="5" fill="rgba(255,255,255,0.35)"/>
+      <rect x="64" y="26" width="72" height="20" rx="4" fill="rgba(255,255,255,0.25)"/>
+      <path d="M64 46 C36 76 26 120 24 160 L24 400 C24 442 58 472 100 472 C142 472 176 442 176 400 L176 160 C174 120 164 76 136 46 Z" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+      <rect x="34" y="195" width="132" height="155" rx="8" fill="rgba(255,255,255,0.88)"/>
+      <text x="100" y="268" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#F40000" font-weight="bold">Coca‑Cola</text>
+      <text x="100" y="288" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.5" fill="#333" letter-spacing="2">ORIGINAL TASTE</text>
+      <ellipse cx="100" cy="14" rx="28" ry="9" fill="rgba(255,255,255,0.6)"/>
+    </svg>
+  </div>
+
+  <!-- Scroll hint -->
+  <div class="scroll-hint">
+    <div class="scroll-mouse"><div class="scroll-dot"></div></div>
+    Scroll
+  </div>
+</section>
+
+<!-- ─── TICKER 1 ─── -->
+<div class="ticker-wrap red" aria-hidden="true">
+  <div class="ticker-inner" id="ticker1"></div>
+</div>
+
+<!-- ─── STORY ─── -->
+<section id="story">
+  <div class="story-grid">
+    <div class="reveal reveal-left">
+      <p class="section-eyebrow">Our Origin</p>
+      <h2 class="section-title">More Than a Drink —<br><span class="accent">A Cultural Icon</span></h2>
+      <p class="story-body">Born in 1886 in Atlanta, Georgia, Coca‑Cola was created by pharmacist Dr. John S. Pemberton. What began as a modest syrup served at soda fountains quickly evolved into the world's most recognized brand.</p>
+      <p class="story-body" style="margin-top:1rem">Over 140 years later, Coca‑Cola is shared in more than 200 countries, bringing people together across languages, cultures, and generations — one refreshing moment at a time.</p>
+      <div class="story-stats">
+        <div><div class="stat-num">200+</div><div class="stat-label">Countries</div></div>
+        <div><div class="stat-num">1.9B</div><div class="stat-label">Daily Servings</div></div>
+        <div><div class="stat-num">140</div><div class="stat-label">Years of Joy</div></div>
+      </div>
+    </div>
+    <div class="reveal reveal-right story-card">
+      <div class="story-visual">
+        <div class="story-bottle">
+          <svg viewBox="0 0 200 520" width="210" style="filter:drop-shadow(0 20px 50px rgba(0,0,0,0.35))">
+            <rect x="72" y="0" width="56" height="26" rx="5" fill="rgba(255,255,255,0.35)"/>
+            <rect x="64" y="26" width="72" height="20" rx="4" fill="rgba(255,255,255,0.25)"/>
+            <path d="M64 46 C36 76 26 120 24 160 L24 400 C24 442 58 472 100 472 C142 472 176 442 176 400 L176 160 C174 120 164 76 136 46 Z" fill="rgba(255,255,255,0.18)" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
+            <rect x="34" y="195" width="132" height="155" rx="8" fill="rgba(255,255,255,0.88)"/>
+            <text x="100" y="268" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="#F40000" font-weight="bold">Coca‑Cola</text>
+            <text x="100" y="288" text-anchor="middle" font-family="Arial,sans-serif" font-size="6.5" fill="#333" letter-spacing="2">ORIGINAL TASTE</text>
+            <ellipse cx="100" cy="14" rx="28" ry="9" fill="rgba(255,255,255,0.6)"/>
+          </svg>
+        </div>
+        <div class="story-badge">★ SINCE<br>1886 ★<br>ORIGINAL</div>
+      </div>
+      <div class="story-tag">
+        <div class="story-tag-num">#1</div>
+        <div class="story-tag-label">World's Most Loved Beverage</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── PRODUCTS ─── -->
+<section id="products">
+  <div class="products-inner">
+    <div class="products-header">
+      <div class="reveal">
+        <p class="section-eyebrow muted">Our Portfolio</p>
+        <h2 class="section-title light">The Classic <span class="accent">Collection</span></h2>
+      </div>
+      <button class="btn-red">View All Products</button>
+    </div>
+    <div class="products-grid" id="productsGrid"></div>
+  </div>
+</section>
+
+<!-- ─── HERITAGE ─── -->
+<section id="heritage">
+  <div class="heritage-grid">
+    <div class="reveal reveal-left">
+      <p class="section-eyebrow light">Our Heritage</p>
+      <h2 class="section-title light">140 Years of <span class="accent">Refreshing</span> History</h2>
+      <p class="heritage-body">From humble beginnings at Jacob's Pharmacy to a global cultural phenomenon — Coca‑Cola's journey is a story of innovation, community, and the simple joy of sharing a moment.</p>
+      <div class="timeline" id="timeline"></div>
+    </div>
+    <div class="reveal reveal-right">
+      <div class="heritage-cards">
+        <div class="heritage-card tall" style="background:rgba(0,0,0,0.2)">
+          <span>🍶</span>
+          <span class="heritage-card-label">The Original Recipe</span>
+        </div>
+        <div class="heritage-card" style="background:rgba(0,0,0,0.3)">
+          <span>🏭</span>
+          <span class="heritage-card-label">Atlanta HQ</span>
+        </div>
+        <div class="heritage-card" style="background:rgba(0,0,0,0.2)">
+          <span>🌍</span>
+          <span class="heritage-card-label">200+ Countries</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TICKER 2 ─── -->
+<div class="ticker-wrap deep" aria-hidden="true">
+  <div class="ticker-inner" id="ticker2"></div>
+</div>
+
+<!-- ─── CAMPAIGN ─── -->
+<section id="campaign">
+  <div class="campaign-inner">
+    <div class="reveal">
+      <p class="section-eyebrow">Experiences</p>
+      <h2 class="section-title" style="max-width:600px;margin:.5rem auto 0">Live the <span class="accent">Coca‑Cola</span> Feeling</h2>
+    </div>
+    <div class="campaign-grid" id="campaignGrid"></div>
+  </div>
+</section>
+
+<!-- ─── TESTIMONIALS ─── -->
+<section id="testimonials">
+  <div class="testimonials-inner">
+    <div class="testimonials-header reveal">
+      <p class="section-eyebrow muted">Community Love</p>
+      <h2 class="section-title light" style="margin-top:.5rem">What the <span class="accent" style="color:var(--red)">World</span> Says</h2>
+    </div>
+    <div class="testimonials-grid" id="testimonialsGrid"></div>
+  </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<section id="cta">
+  <div class="cta-inner reveal">
+    <h2 class="cta-title">Join the<br>Coca‑Cola Family</h2>
+    <p class="cta-sub">Be first to hear about new flavors, exclusive campaigns, and moments worth celebrating. Happiness is just an inbox away.</p>
+    <div class="cta-form">
+      <input class="cta-input" type="email" id="ctaEmail" placeholder="Enter your email address" />
+      <a href="https://login.emea.coca-cola.com/88467e8b-5137-4c7c-ae8c-77ee707f2f37/b2c_1a_signup_signin_gam/oauth2/v2.0/authorize?client_id=4293b595-3227-4384-8691-b33a8bb0623e&scope=https%3A%2F%2Femeaprod.onmicrosoft.com%2Fauthorizer-service%2Fread%20openid%20profile%20offline_access&redirect_uri=https%3A%2F%2Fwww.coca-cola.com%2Fng%2Fen%2Ftoken-exchange&client-request-id=019e8d3b-bc84-70bd-96c1-512940e78daf&response_mode=fragment&response_type=code&x-client-SKU=msal.js.browser&x-client-VER=3.14.0&client_info=1&code_challenge=xcaQVvrv5JFLkjnUbudCNDDvrlsaN2-_fiClZHNCfzY&code_challenge_method=S256&nonce=019e8d3b-bc87-73e1-afa8-4d481188be43&state=eyJpZCI6IjAxOWU4ZDNiLWJjODYtNzRhYS1hMjVkLTA2N2YyN2ExYzhiZiIsIm1ldGEiOnsiaW50ZXJhY3Rpb25UeXBlIjoicmVkaXJlY3QifX0%3D%7CsignUpFlow%3Dgo%26lang%3Den%26country%3DNG%26siteSection%3DHomepage%26region%3Demea%26return_to%3Dhttps%253A%252F%252Fwww.coca-cola.com%252Fng%252Fen%26otag%3D%252C1%252C2%252C4%252C3%252C%26policy%3Db2c_1a_signup_signin_gam&signUpFlow=go&lang=en&country=NG&siteSection=Homepage&region=emea&return_to=https%3A%2F%2Fwww.coca-cola.com%2Fng%2Fen&otag=,1,2,4,3,"><button class="cta-btn" id="ctaBtn">Subscribe</button></a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <span class="footer-logo">Coca‑Cola</span>
+      <p class="footer-about">Refreshing the world in mind, body, and spirit. Creating value and making a difference wherever we engage.</p>
+      <div class="footer-socials">
+        <a href="https://web.facebook.com/cocacolanigeria/?brand_redir=820882001277849" class="social-btn">F</a>
+        <a href="https://www.instagram.com/cocacola_ng/" class="social-btn">IG</a>
+        <a href="www.youtube.com/@CocaColaNigeria" class="social-btn">YT</a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4 class="footer-col-title">Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li><li><a href="#">Leadership</a></li>
+        <li><a href="#">Heritage</a></li><li><a href="#">Newsroom</a></li>
+        <li><a href="#">Investors</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 class="footer-col-title">Products</h4>
+      <ul>
+        <li><a href="#">Original</a></li><li><a href="#">Zero Sugar</a></li>
+        <li><a href="#">Diet Coke</a></li><li><a href="#">Cherry Coke</a></li>
+        <li><a href="#">Starlight</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4 class="footer-col-title">Impact</h4>
+      <ul>
+        <li><a href="#">Sustainability</a></li><li><a href="#">Community</a></li>
+        <li><a href="#">Our Foundation</a></li><li><a href="#">Water Stewardship</a></li>
+        <li><a href="#">Annual Report</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 The Coca‑Cola Company. All rights reserved.</span>
+    <div class="footer-legal">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Use</a>
+      <a href="#">Cookie Settings</a>
+      <a href="#">Accessibility</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── DATA ── */
+const products = [
+  { name:"Coca‑Cola Original", desc:"The timeless classic — crisp, refreshing, unmistakable.", tag:"Classic", canTop:"#C0001A", canBody:"#F40000", canLabel:"white" },
+  { name:"Coca‑Cola Zero", desc:"All the bold taste. Absolutely zero sugar, zero compromise.", tag:"Zero Sugar", canTop:"#222", canBody:"#111", canLabel:"white" },
+  { name:"Diet Coke", desc:"Light, crisp, refreshing. The perfect everyday companion.", tag:"Diet", canTop:"#8AB4D4", canBody:"#B0D0F0", canLabel:"#1a1a1a" },
+  { name:"Cherry Coke", desc:"Bold cherry woven into the magic of Coca‑Cola.", tag:"Flavored", canTop:"#6B0028", canBody:"#8B003C", canLabel:"white" },
+];
+
+const timeline = [
+  { year:"1886", title:"The Birth", desc:"Dr. Pemberton creates the original formula in Atlanta, served for 5¢ a glass." },
+  { year:"1915", title:"Iconic Bottle", desc:"The legendary contour bottle debuts — recognizable even in the dark." },
+  { year:"1971", title:"Buy the World a Coke", desc:"One of advertising's most beloved campaigns — a message of unity." },
+  { year:"2026", title:"Global Community", desc:"Served in 200+ countries, refreshing and connecting the world every day." },
+];
+
+const testimonials = [
+  { quote:"There's no feeling like cracking open an ice-cold Coca‑Cola on a hot summer day. It's not just a drink — it's pure happiness.", name:"Maria G.", loc:"São Paulo, Brazil", init:"MG" },
+  { quote:"Coca‑Cola has been part of every family gathering I can remember. The taste never changes — and that's exactly the point.", name:"James T.", loc:"London, UK", init:"JT" },
+  { quote:"One sip transports you to childhood. No other brand carries that kind of emotional power. Truly, eternally iconic.", name:"Aiko S.", loc:"Tokyo, Japan", init:"AS" },
+];
+
+const campaigns = [
+  { tag:"Limited Edition", title:"Coca‑Cola Zero Sugar — The Dark Edition", sub:"Bold taste. Zero compromise.", bg:"linear-gradient(160deg,#1a0000,#4a0000,#8B0000)" },
+  { tag:"Community", title:"Share a Coke with Someone Special", sub:"Personalized bottles connecting people worldwide.", bg:"linear-gradient(160deg,#0a0a0a,#1a1a1a,#333)" },
+  { tag:"Sustainability", title:"World Without Waste — Our 2030 Promise", sub:"Every bottle, a better tomorrow.", bg:"linear-gradient(160deg,#8B0000,#C0001A,#F40000)" },
+];
+
+const tickerWords = ["Open Happiness","Est. 1886","200+ Countries","Taste the Feeling","Share a Coke","Zero Sugar","The Real Thing","Refresh Your World","Always Coca‑Cola"];
+
+/* ── CAN SVG ── */
+function makeCan(canTop, canBody, canLabel) {
+  const id = 'g' + canBody.replace(/[^a-z0-9]/gi,'');
+  return `<svg viewBox="0 0 80 180" width="90" style="filter:drop-shadow(0 12px 24px rgba(0,0,0,0.4))">
+    <defs>
+      <linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="rgba(255,255,255,0.25)"/>
+        <stop offset="40%" stop-color="rgba(255,255,255,0.04)"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.2)"/>
+      </linearGradient>
+    </defs>
+    <ellipse cx="40" cy="16" rx="28" ry="9" fill="${canTop}"/>
+    <rect x="12" y="16" width="56" height="144" rx="8" fill="${canBody}"/>
+    <rect x="12" y="16" width="56" height="144" rx="8" fill="url(#${id})"/>
+    <ellipse cx="40" cy="160" rx="28" ry="9" fill="${canTop}"/>
+    <rect x="22" y="60" width="36" height="60" rx="3" fill="rgba(255,255,255,0.12)"/>
+    <text x="40" y="88" text-anchor="middle" font-family="Georgia,serif" font-size="5.5" fill="${canLabel}" font-weight="bold">Coca‑Cola</text>
+    <text x="40" y="100" text-anchor="middle" font-family="Arial,sans-serif" font-size="3.5" fill="${canLabel}" opacity="0.7" letter-spacing="1">ORIGINAL TASTE</text>
+    <rect x="28" y="6" width="24" height="10" rx="2" fill="${canTop}"/>
+    <ellipse cx="40" cy="6" rx="10" ry="4" fill="${canTop}" opacity="0.7"/>
+  </svg>`;
+}
+
+/* ── BUILD TICKERS ── */
+function buildTicker(id) {
+  const el = document.getElementById(id);
+  const words = [...tickerWords, ...tickerWords, ...tickerWords];
+  el.innerHTML = words.map(w =>
+    `<span class="ticker-word"><span class="ticker-dot"></span>${w}</span>`
+  ).join('');
+}
+buildTicker('ticker1');
+buildTicker('ticker2');
+
+/* ── BUILD PRODUCTS ── */
+const pg = document.getElementById('productsGrid');
+products.forEach((p, i) => {
+  const div = document.createElement('div');
+  div.className = 'product-card reveal';
+  div.style.animationDelay = `${i * 0.1}s`;
+  div.innerHTML = `
+    <div class="product-tag">${p.tag}</div>
+    <div class="product-can-wrap">${makeCan(p.canTop, p.canBody, p.canLabel)}</div>
+    <div class="product-name">${p.name}</div>
+    <div class="product-desc">${p.desc}</div>
+    <div class="product-explore">Explore →</div>
+  `;
+  pg.appendChild(div);
+});
+
+/* ── BUILD TIMELINE ── */
+const tl = document.getElementById('timeline');
+timeline.forEach((t, i) => {
+  const item = document.createElement('div');
+  item.className = 'timeline-item';
+  item.innerHTML = `
+    <div class="timeline-dot">${t.year}</div>
+    <div>
+      <div class="timeline-title">${t.title}</div>
+      <div class="timeline-desc">${t.desc}</div>
+    </div>
+  `;
+  tl.appendChild(item);
+});
+
+/* ── BUILD CAMPAIGN ── */
+const cg = document.getElementById('campaignGrid');
+campaigns.forEach((c, i) => {
+  const div = document.createElement('div');
+  div.className = 'campaign-card reveal';
+  div.style.animationDelay = `${i * 0.12}s`;
+  div.innerHTML = `
+    <div class="campaign-bg" style="background:${c.bg}"></div>
+    <div class="campaign-overlay">
+      <span class="campaign-tag-label">${c.tag}</span>
+      <div class="campaign-title">${c.title}</div>
+      <div class="campaign-sub">${c.sub}</div>
+    </div>
+  `;
+  cg.appendChild(div);
+});
+
+/* ── BUILD TESTIMONIALS ── */
+const tg = document.getElementById('testimonialsGrid');
+testimonials.forEach((t, i) => {
+  const div = document.createElement('div');
+  div.className = 'testimonial-card reveal';
+  div.style.animationDelay = `${i * 0.14}s`;
+  div.innerHTML = `
+    <div class="testimonial-quote-mark">"</div>
+    <div class="stars">${'★'.repeat(5).split('').map(s=>`<span class="star">${s}</span>`).join('')}</div>
+    <p class="testimonial-text">${t.quote}</p>
+    <div class="testimonial-author">
+      <div class="author-avatar">${t.init}</div>
+      <div>
+        <div class="author-name">${t.name}</div>
+        <div class="author-loc">${t.loc}</div>
+      </div>
+    </div>
+  `;
+  tg.appendChild(div);
+});
+
+/* ── NAV SCROLL ── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 60);
+});
+
+/* ── HAMBURGER ── */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobileMenu');
+const mobileClose = document.getElementById('mobileClose');
+hamburger.addEventListener('click', () => mobileMenu.classList.add('open'));
+mobileClose.addEventListener('click', closeMobile);
+function closeMobile() { mobileMenu.classList.remove('open'); }
+
+/* ── REVEAL ON SCROLL ── */
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+revealEls.forEach(el => observer.observe(el));
+
+/* ── CTA EMAIL ── */
+const ctaEmail = document.getElementById('ctaEmail');
+const ctaBtn = document.getElementById('ctaBtn');
+ctaBtn.addEventListener('click', handleSubscribe);
+ctaEmail.addEventListener('keydown', e => { if (e.key === 'Enter') handleSubscribe(); });
+function handleSubscribe() {
+  if (!ctaEmail.value.includes('@')) return;
+  ctaBtn.textContent = '✓ Subscribed!';
+  ctaBtn.classList.add('done');
+  ctaEmail.value = '';
+  setTimeout(() => {
+    ctaBtn.textContent = 'Subscribe';
+    ctaBtn.classList.remove('done');
+  }, 3000);
+}
+</script>
+</body>
+</html>
